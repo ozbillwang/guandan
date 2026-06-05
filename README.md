@@ -27,27 +27,79 @@ This project focuses on a playable local single-player table: you play the botto
 ## Requirements
 
 - Godot 4.6 stable or newer.
-- macOS for the bundled export preset.
+- Windows, Linux, or macOS to run from source.
+- Godot export templates if you want to build distributable apps.
 
 ## Run From Source
+
+The project is a standard Godot 4 project and can run on any desktop OS supported by Godot.
+
+### macOS / Linux
 
 ```bash
 godot .
 ```
 
+### Windows
+
+Open the project folder with Godot Project Manager and press **Run**, or run this from PowerShell if `godot.exe` is on your `PATH`:
+
+```powershell
+godot.exe .
+```
+
 ## Test
+
+### macOS / Linux
 
 ```bash
 godot --headless --script tests/smoke_test.gd
 ```
 
-## Build macOS App
+### Windows
+
+```powershell
+godot.exe --headless --script tests/smoke_test.gd
+```
+
+## Export Builds
+
+This repository includes a ready-to-use macOS export preset. Windows and Linux are supported by Godot too; add the matching export presets in **Project > Export** after installing Godot export templates.
+
+### macOS
 
 ```bash
 godot --headless --export-release macOS build/Guandan.zip
 ```
 
 The exported zip contains `Guandan.app`.
+
+### Windows
+
+1. Install Godot export templates.
+2. Open **Project > Export**.
+3. Add a **Windows Desktop** preset.
+4. Export to a path such as `build/Guandan.exe`.
+
+CLI export works after the preset exists:
+
+```powershell
+godot.exe --headless --export-release "Windows Desktop" build/Guandan.exe
+```
+
+### Linux
+
+1. Install Godot export templates.
+2. Open **Project > Export**.
+3. Add a **Linux/X11** preset.
+4. Export to a path such as `build/Guandan.x86_64`.
+
+CLI export works after the preset exists:
+
+```bash
+godot --headless --export-release "Linux/X11" build/Guandan.x86_64
+chmod +x build/Guandan.x86_64
+```
 
 ## Install On macOS
 
