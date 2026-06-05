@@ -400,30 +400,33 @@ func _natural_ai_candidates(player: int) -> Array[Array]:
 		var straight: Array[int] = []
 		for offset in 5:
 			var rank: String = CardRules.RANKS[start + offset]
-			if not by_rank.has(rank):
+			var rank_indices := _sequence_rank_indices(player, by_rank, rank, 1)
+			if rank_indices.is_empty():
 				straight = []
 				break
-			straight.append(by_rank[rank][0])
+			straight.append_array(rank_indices)
 		if not straight.is_empty():
 			candidates.append(straight)
 	for start in range(CardRules.RANKS.size() - 2):
 		var pairs: Array[int] = []
 		for offset in 3:
 			var rank: String = CardRules.RANKS[start + offset]
-			if not by_rank.has(rank) or by_rank[rank].size() < 2:
+			var rank_indices := _sequence_rank_indices(player, by_rank, rank, 2)
+			if rank_indices.is_empty():
 				pairs = []
 				break
-			pairs.append_array(by_rank[rank].slice(0, 2))
+			pairs.append_array(rank_indices)
 		if not pairs.is_empty():
 			candidates.append(pairs)
 	for start in range(CardRules.RANKS.size() - 1):
 		var triples: Array[int] = []
 		for offset in 2:
 			var rank: String = CardRules.RANKS[start + offset]
-			if not by_rank.has(rank) or by_rank[rank].size() < 3:
+			var rank_indices := _sequence_rank_indices(player, by_rank, rank, 3)
+			if rank_indices.is_empty():
 				triples = []
 				break
-			triples.append_array(by_rank[rank].slice(0, 3))
+			triples.append_array(rank_indices)
 		if not triples.is_empty():
 			candidates.append(triples)
 	for triple_rank in CardRules.RANKS:
@@ -524,6 +527,28 @@ func _indices_by_rank(player: int) -> Dictionary:
 		if not result.has(rank):
 			result[rank] = []
 		result[rank].append(index)
+	return result
+
+
+func _sequence_rank_indices(player: int, by_rank: Dictionary, rank: String, copies: int) -> Array[int]:
+	var result: Array[int] = []
+	if not by_rank.has(rank):
+		return result
+	var indices: Array = by_rank[rank]
+	if rank != level_rank:
+		if indices.size() < copies:
+			return result
+		for offset in copies:
+			result.append(indices[offset])
+		return result
+	var wild_indices: Array[int] = []
+	for index in indices:
+		if CardRules.is_wild(hands[player][index], level_rank):
+			wild_indices.append(index)
+	if wild_indices.size() < copies:
+		return result
+	for offset in copies:
+		result.append(wild_indices[offset])
 	return result
 
 

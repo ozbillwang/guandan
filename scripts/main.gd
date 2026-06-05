@@ -120,8 +120,8 @@ func _build_ui() -> void:
 
 	hint_label = Label.new()
 	hint_label.position = Vector2(810, 584)
-	hint_label.size = Vector2(340, 30)
-	hint_label.add_theme_font_size_override("font_size", 19)
+	hint_label.size = Vector2(380, 50)
+	hint_label.add_theme_font_size_override("font_size", 17)
 	add_child(hint_label)
 
 	var restart_button := _small_button("重新发牌", Vector2(1012, 22), 140)
@@ -327,7 +327,12 @@ func _on_hint_pressed() -> void:
 		hint_index = 0
 	selected_indices.assign(suggestions[hint_index])
 	var play := CardRules.analyze(_selected_cards(), game.level_rank)
-	hint_label.text = "建议 %d/%d：%s" % [hint_index + 1, suggestions.size(), play.name]
+	hint_label.text = "建议 %d/%d：%s\n%s" % [
+		hint_index + 1,
+		suggestions.size(),
+		play.name,
+		CardRules.hint_explanation(_selected_cards(), game.level_rank),
+	]
 	hint_index += 1
 	_refresh()
 

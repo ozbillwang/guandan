@@ -58,7 +58,7 @@ static func _analyze_natural(cards: Array, level_rank: String) -> Dictionary:
 	if counts.size() == 1 and size >= 4:
 		return _play("bomb", "%d 张炸弹" % size, strength(cards[0], level_rank), size)
 	if size == 5:
-		var straight_high := _sequence_high(counts, 5, 1)
+		var straight_high := _sequence_high(cards, counts, 5, 1, level_rank)
 		if straight_high > 0:
 			if _same_suit(cards):
 				return _play("straight_flush", "同花顺", straight_high, 5)
@@ -71,10 +71,10 @@ static func _analyze_natural(cards: Array, level_rank: String) -> Dictionary:
 		for rank in counts:
 			if counts[rank] == 3:
 				return _play("triple_pair", "三带二", _rank_strength(rank, level_rank))
-	if size == 6 and _sequence_high(counts, 3, 2) > 0:
-		return _play("three_pairs", "三连对", _sequence_high(counts, 3, 2))
-	if size == 6 and _sequence_high(counts, 2, 3) > 0:
-		return _play("two_triples", "二连三", _sequence_high(counts, 2, 3))
+	if size == 6 and _sequence_high(cards, counts, 3, 2, level_rank) > 0:
+		return _play("three_pairs", "三连对", _sequence_high(cards, counts, 3, 2, level_rank))
+	if size == 6 and _sequence_high(cards, counts, 2, 3, level_rank) > 0:
+		return _play("two_triples", "二连三", _sequence_high(cards, counts, 2, 3, level_rank))
 	return {}
 
 
@@ -107,6 +107,24 @@ static func play_label(play: Dictionary, level_rank: String) -> String:
 	return "%s\n%s" % [play.name, " ".join(labels)]
 
 
+static func hint_explanation(cards: Array, level_rank: String) -> String:
+	var ranks: Array[String] = []
+	var uses_wild := false
+	var sorted_cards := cards.duplicate()
+	sorted_cards.sort_custom(func(left: Dictionary, right: Dictionary) -> bool:
+		return strength(left, level_rank) < strength(right, level_rank)
+	)
+	for card in sorted_cards:
+		ranks.append(card.rank)
+		uses_wild = uses_wild or is_wild(card, level_rank)
+	var explanation := "点数：" + "-".join(ranks)
+	if uses_wild:
+		explanation += "　♥%s* 为逢人配" % level_rank
+	else:
+		explanation += "　自然组成"
+	return explanation
+
+
 static func _play(kind: String, display_name: String, rank: int, size := 0) -> Dictionary:
 	var power := 0
 	if kind == "bomb":
@@ -135,13 +153,17 @@ static func _same_suit(cards: Array) -> bool:
 	return true
 
 
-static func _sequence_high(counts: Dictionary, expected_ranks: int, copies: int) -> int:
+static func _sequence_high(cards: Array, counts: Dictionary, expected_ranks: int, copies: int, level_rank: String) -> int:
 	if counts.size() != expected_ranks:
 		return -1
 	var values: Array[int] = []
 	for rank in counts:
 		if counts[rank] != copies or rank not in RANKS:
 			return -1
+		if rank == level_rank:
+			for card in cards:
+				if card.rank == rank and not card.get("wild_substitution", false):
+					return -1
 		values.append(RANKS.find(rank) + 2)
 	values.sort()
 	if values.size() == 5 and values[0] == 2 and values[1] == 3 and values[2] == 4 and values[3] == 5 and values[4] == 14:
@@ -163,7 +185,7 @@ static func _try_wild_substitutions(cards: Array, wild_indices: Array[int], wild
 	var card_index := wild_indices[wild_offset]
 	for rank in RANKS:
 		for suit in SUITS:
-			cards[card_index] = {"rank": rank, "suit": suit}
+			cards[card_index] = {"rank": rank, "suit": suit, "wild_substitution": true}
 			best = _try_wild_substitutions(cards, wild_indices, wild_offset + 1, level_rank, best)
 	return best
 

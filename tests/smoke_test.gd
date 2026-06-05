@@ -25,7 +25,7 @@ func _init() -> void:
 		{"rank": "6", "suit": "♠"},
 		{"rank": "7", "suit": "♠"},
 		{"rank": "8", "suit": "♠"},
-	], "5").kind == "straight_flush")
+	], "5").is_empty())
 	assert(CardRules.analyze([
 		{"rank": "4", "suit": "♠"},
 		{"rank": "5", "suit": "♠"},
@@ -40,6 +40,55 @@ func _init() -> void:
 		{"rank": "8", "suit": "♠"},
 		{"rank": "9", "suit": "♠"},
 	], "5").is_empty())
+	assert(CardRules.analyze([
+		{"rank": "4", "suit": "♠"},
+		{"rank": "5", "suit": "♦"},
+		{"rank": "6", "suit": "♠"},
+		{"rank": "7", "suit": "♠"},
+		{"rank": "8", "suit": "♣"},
+	], "5").is_empty())
+	assert(CardRules.analyze([
+		{"rank": "4", "suit": "♠"},
+		{"rank": "5", "suit": "♥"},
+		{"rank": "6", "suit": "♠"},
+		{"rank": "7", "suit": "♠"},
+		{"rank": "8", "suit": "♣"},
+	], "5").kind == "straight")
+	assert(CardRules.analyze([
+		{"rank": "5", "suit": "♠"},
+		{"rank": "6", "suit": "♣"},
+		{"rank": "7", "suit": "♦"},
+		{"rank": "8", "suit": "♠"},
+		{"rank": "9", "suit": "♥"},
+	], "7").is_empty())
+	assert(CardRules.analyze([
+		{"rank": "5", "suit": "♠"},
+		{"rank": "6", "suit": "♣"},
+		{"rank": "7", "suit": "♥"},
+		{"rank": "8", "suit": "♠"},
+		{"rank": "9", "suit": "♥"},
+	], "7").kind == "straight")
+	assert(CardRules.analyze([
+		{"rank": "4", "suit": "♠"},
+		{"rank": "5", "suit": "♦"},
+		{"rank": "7", "suit": "♠"},
+		{"rank": "8", "suit": "♣"},
+		{"rank": "9", "suit": "♠"},
+	], "5").is_empty())
+	assert(CardRules.hint_explanation([
+		{"rank": "6", "suit": "♠"},
+		{"rank": "7", "suit": "♠"},
+		{"rank": "8", "suit": "♣"},
+		{"rank": "9", "suit": "♠"},
+		{"rank": "10", "suit": "♠"},
+	], "5").ends_with("自然组成"))
+	assert(CardRules.hint_explanation([
+		{"rank": "4", "suit": "♠"},
+		{"rank": "5", "suit": "♥"},
+		{"rank": "6", "suit": "♠"},
+		{"rank": "7", "suit": "♠"},
+		{"rank": "8", "suit": "♣"},
+	], "5").contains("♥5* 为逢人配"))
 
 	assert(CardRules.analyze(_cards(["3", "3"]), "2").kind == "pair")
 	assert(CardRules.beats([
@@ -47,7 +96,7 @@ func _init() -> void:
 		{"rank": "大王", "suit": ""},
 	], CardRules.analyze(_cards(["A", "A"]), "2"), "2"))
 	assert(CardRules.analyze(_cards(["3", "3", "4", "4", "5", "5"]), "2").kind == "three_pairs")
-	assert(CardRules.analyze(_cards(["A", "2", "3", "4", "5"]), "2").kind == "straight_flush")
+	assert(CardRules.analyze(_cards(["A", "2", "3", "4", "5"]), "2").is_empty())
 	assert(CardRules.analyze([
 		{"rank": "A", "suit": "♠"},
 		{"rank": "2", "suit": "♥"},
@@ -74,7 +123,8 @@ func _init() -> void:
 		{"rank": "5", "suit": "♠"},
 		{"rank": "6", "suit": "♣"},
 		{"rank": "6", "suit": "♦"},
-	], "5").kind == "three_pairs")
+	], "5").is_empty())
+	assert(CardRules.analyze(_cards(["6", "6", "6", "7", "7", "7"]), "7").is_empty())
 
 	var opening_index := game.first_playable_index(0)
 	assert(opening_index == 0)
@@ -148,6 +198,21 @@ func _init() -> void:
 		{"rank": "大王", "suit": ""},
 	]
 	assert(joker_pair_suggestion_game.human_play_suggestions().has([1, 2]))
+
+	var level_rank_suggestion_game := _new_game()
+	level_rank_suggestion_game.level_rank = "5"
+	level_rank_suggestion_game.hands[0] = [
+		{"rank": "4", "suit": "♠"},
+		{"rank": "5", "suit": "♠"},
+		{"rank": "5", "suit": "♥"},
+		{"rank": "6", "suit": "♣"},
+		{"rank": "7", "suit": "♦"},
+		{"rank": "8", "suit": "♠"},
+	]
+	var level_rank_suggestions := level_rank_suggestion_game.human_play_suggestions()
+	assert(level_rank_suggestions.has([0, 2, 3, 4, 5]))
+	assert(not level_rank_suggestions.has([0, 1, 3, 4, 5]))
+	assert(CardRules.analyze(level_rank_suggestion_game._cards_at(0, [0, 1, 3, 4, 5]), "5").is_empty())
 
 	var tribute_game := _new_game()
 	tribute_game.level_rank = "5"
