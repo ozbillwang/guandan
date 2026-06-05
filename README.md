@@ -2,6 +2,8 @@
 
 A Godot 4 desktop card game for 掼蛋, the popular four-player partnership climbing game played with two standard decks.
 
+![Guandan gameplay screenshot](docs/screenshot.png)
+
 This project focuses on a playable local single-player table: you play the bottom seat, and three simple AI players fill the other seats.
 
 ## Features
